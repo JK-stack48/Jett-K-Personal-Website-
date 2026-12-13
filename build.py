@@ -21,6 +21,7 @@ Optional details file (.txt), one "key: value" per line, all optional:
     embed: https://docs.google.com/presentation/d/.../embed
     badge: My slides     (highlighted label shown at the top of the card)
     button: View my slides  (custom text for the view button)
+    page: projects/my-project/   (link the card to a full project page on this site)
     order: 1            (lower shows first; otherwise newest first)
     hide: yes           (keep it off the site)
 Anything after a line with only "---" is ignored (handy for notes).
@@ -87,7 +88,7 @@ def build():
             d = parse_details(by["details"]) if by["details"] else {}
             if d.get("hide", "").lower() in ("yes", "true", "1"):
                 continue
-            if not (by["doc"] or by["download"] or d.get("embed") or d.get("links")):
+            if not (by["doc"] or by["download"] or d.get("embed") or d.get("links") or d.get("page")):
                 continue  # an image or note on its own isn't a project
             newest = max(f.stat().st_mtime for f in files)
             year = datetime.date.fromtimestamp(newest).year
@@ -102,6 +103,7 @@ def build():
                 "embed": d.get("embed", ""),
                 "badge": d.get("badge", ""),
                 "view_label": d.get("button", ""),
+                "page": d.get("page", ""),
                 "download": rel(by["download"]) if by["download"] else "",
                 "links": [{"label": k, "url": v} for k, v in pairs(d.get("links", ""))],
                 "_order": float(d["order"]) if re.fullmatch(r"-?\d+(\.\d+)?", d.get("order", "")) else None,

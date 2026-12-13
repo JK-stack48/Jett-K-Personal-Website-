@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Forecasting PJM day-ahead power prices — Jett Koch</title>
+  <meta name="description" content="A model that forecasts tomorrow's hourly day-ahead electricity price for the PJM RTO using only public data available by 10:30 a.m. Eastern the day before." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../styles.css" />
+  <link rel="stylesheet" href="../../matrix.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav">
+      <a href="../../" class="logo"><span class="bolt" aria-hidden="true"></span>JETT KOCH</a>
+      <nav>
+        <a href="../../#experience">Experience</a>
+        <a href="../../#work">Work</a>
+        <a href="../../#certifications">Certifications</a>
+        <a href="../../#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="project">
+    <section class="project-hero">
+      <div class="container">
+        <a class="back" href="../../#work">&lt; back to work</a>
+        <h1>Forecasting PJM day-ahead power prices</h1>
+        <p class="byline">Jett Koch · December 2026</p>
+        <div class="cta">
+          <a class="btn primary" href="PJM_Price_Forecast_Deck.pdf" download>Download slide deck (PDF) ↓</a>
+          <a class="btn" href="pjm-forecast-code.zip" download>Download code (zip) ↓</a>
+        </div>
+      </div>
+    </section>
+
+    <article class="container prose">
+      <p>I built a model that forecasts tomorrow's hourly <strong>day-ahead electricity price for the PJM RTO</strong>, the grid that
+        serves 65 million people across 13 mid-Atlantic and Midwest states and Washington, D.C. It uses only data that is
+        public by <strong>10:30 a.m. Eastern the day before</strong>, which is when day-ahead bids are due.</p>
+
+      <p class="headline"><strong>Headline result:</strong> across 2024-25 the model's average hourly miss was <strong>$6.93/MWh</strong>, compared with <strong>$16.23</strong> for
+        the standard "same hour last week" benchmark. That's <strong>57% less error</strong>. On a fully unseen 2026, including a
+        historic January cold snap, it missed by <strong>$15.66</strong> on average against the benchmark's <strong>$38.66</strong> (59% less).</p>
+
+      <blockquote>
+        <p><strong>About this version:</strong> I first built this model on a proprietary dataset. I then rebuilt it end to end on
+          public data (PJM Data Miner, plus Henry Hub gas prices from FRED) so the code and results can be shared openly.
+          Every number and chart on this page comes from the public rebuild.</p>
+      </blockquote>
+
+      <figure>
+        <img src="charts/daily_actual_vs_forecast.png" alt="Daily average price in 2026, actual vs forecast" width="1500" height="600" />
+        <figcaption>Daily average price in 2026, actual vs forecast</figcaption>
+      </figure>
+
+      <h2>Why it matters</h2>
+      <p>PJM power prices have roughly doubled in three years, from about $30/MWh in 2023 to $62 in 2026. Gas prices went
+        up, and electricity demand keeps growing (peak load hit 166 GW in 2026). Prices also become much more volatile as
+        demand nears the grid's limits: the busiest 10% of hours averaged $74/MWh in 2023-25, versus $20-39 in the
+        quietest 80%.</p>
+
+      <h2>How it works, in plain words</h2>
+      <ol class="steps">
+        <li><strong>No peeking.</strong> For every past day, the model rebuilds exactly what a trader could see at 10:30 the morning
+          before: the latest version of PJM's load forecast, that morning's generator outage report, yesterday's grid
+          summary, and the most recent settled gas price. Anything published later is excluded.</li>
+        <li><strong>Gas sets the level.</strong> Most of the time a gas plant sets the price of power, so the model starts with a
+          simple formula: a 10% rise in Henry Hub gas means about a 7.6% rise in power prices. Because it's a formula,
+          it still behaves sensibly when gas jumps far beyond anything seen before.</li>
+        <li><strong>A tree model shapes the hours.</strong> LightGBM, a gradient-boosted tree model, explains the rest: how high
+          demand is, the shape of the day, how much power plant capacity is offline, how tight the grid is, and the hour,
+          weekday, season and holidays.</li>
+        <li><strong>Tested like the real thing.</strong> Each test period is forecast by a model trained only on data from before it.
+          2026 was held out completely and never used for tuning.</li>
+      </ol>
+
+      <h2>Results</h2>
+      <p>Average hourly error in $/MWh (lower is better):</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Test period</th><th>Model MAE</th><th>Model RMSE</th><th>Benchmark MAE</th><th>Benchmark RMSE</th><th>Error vs benchmark</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Jan-Aug 2024</td><td>5.19</td><td>9.11</td><td>12.14</td><td>23.50</td><td>-57%</td></tr>
+            <tr><td>Jan-Aug 2025</td><td>8.26</td><td>17.71</td><td>21.43</td><td>45.47</td><td>-61%</td></tr>
+            <tr><td>Sep-Dec 2025</td><td>7.76</td><td>11.83</td><td>14.06</td><td>21.58</td><td>-45%</td></tr>
+            <tr class="total"><td><strong>2024-25 combined</strong></td><td><strong>6.93</strong></td><td><strong>13.65</strong></td><td>16.23</td><td>33.76</td><td><strong>-57%</strong></td></tr>
+            <tr class="total"><td><strong>2026 holdout</strong> (Jan 1 - Dec 13)</td><td><strong>15.66</strong></td><td><strong>45.92</strong></td><td>38.66</td><td>102.39</td><td><strong>-59%</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The benchmark is the price in the same hour one week earlier. The model also beats a seasonal profile and a
+        simple "heat rate × gas price" rule in every period.</p>
+
+      <figure>
+        <img src="charts/error_vs_baselines_2024_25.png" alt="Forecast error vs simpler methods, 2024-25" width="1200" height="450" loading="lazy" />
+        <figcaption>Forecast error vs simpler methods, 2024-25</figcaption>
+      </figure>
+
+      <figure>
+        <img src="charts/error_vs_baselines.png" alt="Forecast error vs simpler methods, 2026" width="1200" height="450" loading="lazy" />
+        <figcaption>Forecast error vs simpler methods, 2026</figcaption>
+      </figure>
+
+      <h2>Where it misses</h2>
+      <p>The model is accurate in normal hours: the typical (median) miss in 2024-25 was $3.85, and 60% of hours were
+        within $5. Most of the error comes from a few extreme hours. In 2024-25, the 3.5% of hours priced above $100
+        caused 64% of the squared error, and the 4-9 PM evening ramp caused 56%.</p>
+      <p>2026 shows this clearly. During the late-January cold snap, Henry Hub gas hit about $30, roughly 11 times its
+        2023-25 average. The model saw it coming and forecast a $496 daily average for January 27, but the actual price
+        was $708.</p>
+
+      <figure>
+        <img src="charts/peak_week_hourly.png" alt="Hourly actual vs forecast during the January 2026 cold snap" width="1500" height="600" loading="lazy" />
+        <figcaption>Hourly actual vs forecast during the January 2026 cold snap</figcaption>
+      </figure>
+
+      <h2>What I'd do next</h2>
+      <ul>
+        <li>Add weather forecasts, the main driver of the demand misses behind price spikes.</li>
+        <li>Start archiving PJM's wind and solar forecasts daily (PJM keeps only about 7 weeks of history).</li>
+        <li>Find a public stand-in for eastern gas hubs, which spike harder than Henry Hub in winter.</li>
+        <li>Forecast P50/P90 ranges so it's clear when spike risk is high.</li>
+      </ul>
+
+      <h2>Data and tools</h2>
+      <ul>
+        <li><strong>Data (all public):</strong> PJM Data Miner (day-ahead prices, historical load forecasts, generator outages,
+          operations summary) and Henry Hub daily gas prices from FRED/EIA. Data covers January 2023 to December 13, 2026.
+          PJM's terms don't allow raw data to be republished, so the code downloads it fresh instead of including it.</li>
+        <li><strong>Tools:</strong> Python, pandas, NumPy, scikit-learn, LightGBM, matplotlib.</li>
+      </ul>
+
+      <div class="downloads">
+        <h2>Downloads</h2>
+        <div class="cta">
+          <a class="btn primary" href="PJM_Price_Forecast_Deck.pdf" download>Slide deck (PDF) ↓</a>
+          <a class="btn" href="pjm-forecast-code.zip" download>Code (zip) ↓</a>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <footer class="footer">
+    <div class="container"><p>© <span id="year"></span> Jett Koch</p></div>
+  </footer>
+  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+</body>
+</html>
