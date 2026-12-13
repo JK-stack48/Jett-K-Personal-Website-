@@ -1,0 +1,6 @@
+title: Forecasting PJM Day-Ahead Power Prices
+meta: Python · LightGBM · Dec 2026
+description: A model that forecasts tomorrow's hourly day-ahead electricity price for the PJM RTO, using only public data available by 10:30 a.m. Eastern the day before. Across 2024-25 it cut average hourly error by 57% versus the "same hour last week" benchmark, and by 59% on a fully unseen 2026.
+highlights: 2024-25 MAE = $6.93/MWh | Benchmark = $16.23 | Error = -57%
+page: projects/pjm-price-forecast/
+order: 0

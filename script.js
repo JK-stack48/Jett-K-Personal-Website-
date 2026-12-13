@@ -10,6 +10,7 @@
 // embed:  optional embed URL instead of a PDF (Google Slides "Publish to web" embed link, Canva/Pitch embed, etc.)
 // download: a file visitors can download, e.g. your .xlsx model
 // highlights: (models) a few headline outputs shown on the card
+// page:   a full project page on this site, e.g. "projects/pjm-price-forecast/" (shown as "Read project")
 // links:  any other links, e.g. GitHub repo, notebook, published article, live demo
 const manualProjects = [];
 
@@ -82,6 +83,7 @@ document.getElementById("projects").innerHTML = projects
         ${p.category === "decks" ? `<p class="note">Prepared in a student learning environment for educational purposes. Some figures or conclusions may be inaccurate, and nothing here is investment advice.</p>` : ""}
         ${p.highlights ? `<dl class="highlights">${p.highlights.map((h) => `<div><dt>${esc(h.label)}</dt><dd>${esc(h.value)}</dd></div>`).join("")}</dl>` : ""}
         <div class="links">
+          ${p.page ? `<a href="${esc(p.page)}">Read project →</a>` : ""}
           ${doc ? `<button data-view="${i}">${esc(p.view_label || VIEW_LABEL[p.category] || "View")} →</button>` : ""}
           ${p.download ? `<a href="${esc(p.download)}" download>Download ${esc((p.download.split(".").pop() || "").toUpperCase())} ↓</a>` : ""}
           ${(p.links || []).map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} →</a>`).join("")}

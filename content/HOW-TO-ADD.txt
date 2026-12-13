@@ -20,6 +20,7 @@ Optional extras, using the SAME file name:
      links: Article = https://example.com
      order: 1
      hide: yes
+     page: projects/my-project/   (card links to a full project page)
 
 Newest files show first unless you set "order".
 To remove something from the site, delete its files or add "hide: yes".
